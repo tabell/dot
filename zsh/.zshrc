@@ -2,9 +2,15 @@
 
 # Keep oodles of command history
 # ~/.zshrc
-export HISTFILE="$HOME/.zsh_history"   # required for persistence
-export HISTSIZE=50000                  # in-memory entries
-export SAVEHIST=500000                  # on-disk entries
+if [[ -z "$ZSH_INCOG" ]]; then
+    export HISTFILE="$HOME/.zsh_history"   # required for persistence
+    export HISTSIZE=50000                  # in-memory entries
+    export SAVEHIST=500000                  # on-disk entries
+else
+    unset HISTFILE                          # incog subshell: no persistence
+    export HISTSIZE=50000
+    export SAVEHIST=0
+fi
 setopt APPEND_HISTORY           # append instead of overwrite
 setopt INC_APPEND_HISTORY       # write new lines immediately
 setopt HIST_IGNORE_DUPS         # skip adjacent dup
@@ -84,9 +90,7 @@ zle -N down-line-or-beginning-search
 
 export PROMPT='%(?.%F{green}√.%F{red}%?) %B%F{240}[%M] %1~%f%b %# '
 function incog() {
-     PROMPT='%(?.%F{green}√.%F{red}%?) %B%F{240}[%M] %1~%f%b %F{red}%#%f '
-     unset HISTFILE
-     
+     ZSH_INCOG=1 PROMPT='%(?.%F{green}√.%F{red}%?) %B%F{240}[%M] %1~%f%b %F{red}%#%f ' zsh
  }
      
 ### environment options
