@@ -88,9 +88,13 @@ zle -N down-line-or-beginning-search
 [[ -n "${key[Up]}"   ]] && bindkey -- "${key[Up]}"   up-line-or-beginning-search
 [[ -n "${key[Down]}" ]] && bindkey -- "${key[Down]}" down-line-or-beginning-search
 
-export PROMPT='%(?.%F{green}√.%F{red}%?) %B%F{240}[%M] %1~%f%b %# '
+if [[ -z "$ZSH_INCOG" ]]; then
+    export PROMPT='%(?.%F{green}√.%F{red}%?) %B%F{240}[%M] %1~%f%b %# '
+else
+    export PROMPT='%(?.%F{green}√.%F{red}%?) %B%F{240}[%M] %1~%f%b %F{red}%#%f '
+fi
 function incog() {
-     ZSH_INCOG=1 PROMPT='%(?.%F{green}√.%F{red}%?) %B%F{240}[%M] %1~%f%b %F{red}%#%f ' zsh
+     ZSH_INCOG=1 zsh
  }
      
 ### environment options
