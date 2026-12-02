@@ -7,9 +7,10 @@ if [[ -z "$ZSH_INCOG" ]]; then
     export HISTSIZE=50000                  # in-memory entries
     export SAVEHIST=500000                  # on-disk entries
 else
-    unset HISTFILE                          # incog subshell: no persistence
+    unset HISTFILE                          # incog subshell: nothing written to disk
     export HISTSIZE=50000
     export SAVEHIST=0
+    [[ -r "$HOME/.zsh_history" ]] && fc -R "$HOME/.zsh_history"   # but still recall existing history
 fi
 setopt APPEND_HISTORY           # append instead of overwrite
 setopt INC_APPEND_HISTORY       # write new lines immediately
@@ -21,6 +22,7 @@ setopt EXTENDED_HISTORY         # timestamps in file
 # Allow tab completion in the middle of a word.
 setopt COMPLETE_IN_WORD
 setopt extendedglob
+unsetopt CASE_GLOB
 unsetopt beep
 
 
@@ -96,6 +98,20 @@ fi
 function incog() {
      ZSH_INCOG=1 zsh
  }
+
+function rotate_log() {
+  local log=${1:-log.txt}
+  local base=${log%.*}
+  local ext=${log##*.}
+
+  [[ -e "$log" ]] || return 0
+
+  if [[ "$base" == "$ext" ]]; then
+    mv -- "$log" "$log.$(date +%Y%m%d-%H%M%S)"
+  else
+    mv -- "$log" "$base.$(date +%Y%m%d-%H%M%S).$ext"
+  fi
+}
      
 ### environment options
 
@@ -122,3 +138,40 @@ alias rg='rg -i'
 
 export WORDCHARS=${WORDCHARS/\/}
 export WORDCHARS=${WORDCHARS/_}
+
+## [Completion]
+## Completion scripts setup. Remove the following line to uninstall
+[[ -f /home/ghost/.dart-cli-completion/zsh-config.zsh ]] && . /home/ghost/.dart-cli-completion/zsh-config.zsh || true
+## [/Completion]
+
+export AUTOBAHN_USE_NVX=0
+
+pexec() {
+  local c
+  c=$(podman inspect --format '{{$n := .Name}}{{printf "%s\t" $n}}{{range .Mounts}}{{printf "%s " .Source}}{{end}}' \
+      $(podman ps -q) |
+      fzf --prompt='container> ' |
+      cut -f1) || return
+
+  [[ -n "$c" ]] && podman exec "$@" -it "$c" bash
+}
+
+t() {
+  local s
+
+  s=$(
+    tmux list-sessions -F '#{session_name}' 2>/dev/null |
+      fzf \
+        --prompt='tmux> ' \
+        --preview='tmux capture-pane -ep -S -100 -t {}' \
+        --preview-window='right:70%'
+  ) || return
+
+  [[ -n "$s" ]] || return
+
+  if [[ -n "$TMUX" ]]; then
+    tmux switch-client -t "$s"
+  else
+    tmux attach-session -t "$s"
+  fi
+}

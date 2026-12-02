@@ -1,229 +1,176 @@
+/* Dracula-inspired theme, matched to wofi's palette */
+@define-color bg        #282a36;
+@define-color bg-alt    #1e1f29;
+@define-color surface   #44475a;
+@define-color fg        #f8f8f2;
+@define-color comment   #6272a4;
+@define-color cyan      #8be9fd;
+@define-color green     #50fa7b;
+@define-color orange    #ffb86c;
+@define-color pink      #ff79c6;
+@define-color purple    #bd93f9;
+@define-color red       #ff5555;
+@define-color yellow    #f1fa8c;
+
 * {
     border: none;
-    border-radius: 5px;
-    /* `otf-font-awesome` is required to be installed for icons */
-    font-family: Hack , Roboto, Helvetica, Arial, sans-serif, "FontAwesome 5 Free Solid";
-    font-size: 21px;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
     min-height: 0;
-    margin: 1px;
+    font-family: "Inconsolata Nerd Font", Hack, "FontAwesome 5 Free Solid", sans-serif;
+    font-size: 19px;
+    font-weight: 600;
 }
 
 window#waybar {
-    /*
-    background-color: #64727D;
-    */
-    
-    background-color: rgba(43, 48, 59, 0.9);
-   
-    border-bottom: 3px solid rgba(100, 114, 125, 0.5);
-    color: #ffffff;
-    transition-property: background-color;
-    transition-duration: .5s;
+    background: transparent;
 }
 
-window#waybar.hidden {
-    opacity: 0.2;
+/* Every top-level module/group becomes its own rounded pill with a
+   consistent gutter between pills, floating over a transparent window. */
+#workspaces,
+#window,
+#idle_inhibitor,
+#hardware,
+#backlight,
+#wireplumber,
+#network,
+#battery,
+#tray,
+#clock,
+#power {
+    background-color: alpha(@bg, 0.85);
+    border: 1px solid alpha(@purple, 0.25);
+    border-radius: 14px;
+    margin: 0 4px;
+    padding: 4px 14px;
+    color: @fg;
 }
 
-/*
-window#waybar.empty {
-    background-color: transparent;
-}
-window#waybar.solo {
-    background-color: #FFFFFF;
-}
-*/
-
-window#waybar.termite {
-    background-color: #3F3F3F;
-}
-
-window#waybar.chromium {
-    background-color: #000000;
-    border: none;
-}
-
-#tags button {
-    background-color: transparent;
-    color: #333333;
-}
-#tags button.occupied {
-    background-color: transparent;
-    color: #777788;
-}
-#tags button.focused {
-    background-color: transparent;
-    color: #ddddee;
+#workspaces {
+    padding: 4px 8px;
 }
 
 #workspaces button {
-    padding: 0 5px;
+    padding: 2px 10px;
+    margin: 0 2px;
+    border-radius: 10px;
+    color: @comment;
     background-color: transparent;
-    color: #ffffff;
-    border-bottom: 3px solid transparent;
+    transition: all 0.2s ease-in-out;
 }
 
-/* https://github.com/Alexays/Waybar/wiki/FAQ#the-workspace-buttons-have-a-strange-hover-effect */
 #workspaces button:hover {
-    background: rgba(0, 0, 0, 0.2);
-    box-shadow: inherit;
-    border-bottom: 3px solid #ffffff;
+    background-color: alpha(@surface, 0.6);
+    color: @fg;
 }
 
-#workspaces button.focused {
-    background-color: #64727D;
-    border-bottom: 3px solid #ffffff;
+#workspaces button.focused,
+#workspaces button.active {
+    background-color: @purple;
+    color: @bg-alt;
 }
 
 #workspaces button.urgent {
-    background-color: #eb4d4b;
+    background-color: @red;
+    color: @bg-alt;
 }
 
-#mode {
-    background-color: #64727D;
-    border-bottom: 3px solid #ffffff;
+#window {
+    color: @comment;
+    font-weight: 500;
 }
 
-#clock,
-#battery,
-#cpu,
-#memory,
-#temperature,
-#backlight,
-#network,
-#pulseaudio,
-#custom-media,
-#tray,
-#mode,
-#idle_inhibitor,
-#mpd {
-    padding: 0 10px;
-    margin: 0 4px;
-    color: #ffffff;
+#window.focused {
+    color: @fg;
 }
 
-/*
-#clock {
-    background-color: #64727D;
+/* Hardware drawer (cpu/memory/temperature) renders as one pill */
+#hardware {
+    padding: 0 2px;
 }
-*/
-
-/*
-#battery {
-    background-color: #ffffff;
-    color: #000000;
+#hardware > widget > #cpu,
+#hardware > widget > #memory,
+#hardware > widget > #temperature {
+    padding: 4px 8px;
+    background: none;
+    border: none;
+    color: @green;
 }
-*/
+#hardware > widget > #memory { color: @cyan; }
+#hardware > widget > #temperature { color: @orange; }
+#temperature.critical { color: @red; }
 
-#battery.charging {
-    color: #ffffff;
-    background-color: #26A65B;
-}
+#idle_inhibitor { color: @yellow; }
+#idle_inhibitor.activated { color: @pink; }
 
-@keyframes blink {
-    to {
-        background-color: #ffffff;
-        color: #000000;
-    }
-}
+#backlight { color: @yellow; }
 
+#wireplumber { color: @green; }
+#wireplumber.muted { color: @comment; }
+
+#network { color: @cyan; }
+#network.disconnected { color: @red; }
+
+#battery { color: @green; }
+#battery.charging { color: @cyan; }
+#battery.warning:not(.charging) { color: @orange; }
 #battery.critical:not(.charging) {
-    background-color: #f53c3c;
-    color: #ffffff;
-    animation-name: blink;
-    animation-duration: 0.5s;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
+    color: @red;
+    animation: blink 1s linear infinite;
+}
+@keyframes blink {
+    to { color: @fg; }
 }
 
-label:focus {
-    background-color: #000000;
+#tray { padding: 4px 10px; }
+#tray > .passive { -gtk-icon-effect: dim; }
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: @red;
 }
 
-
-#network.disconnected {
-    background-color: #f53c3c;
+#clock {
+    color: @fg;
+    font-weight: 700;
+    border-color: alpha(@pink, 0.35);
 }
 
-/*
+/* Power drawer */
+#power {
+    padding: 4px 10px;
+}
+#custom-power {
+    color: @purple;
+}
+#custom-lock { color: @cyan; }
+#custom-suspend { color: @orange; }
+#custom-reboot { color: @yellow; }
+#custom-shutdown { color: @red; }
 
-#network {
-    background-color: #2980b9;
+#custom-lock,
+#custom-suspend,
+#custom-reboot,
+#custom-shutdown {
+    padding: 0 6px;
+    transition: color 0.2s ease-in-out;
 }
 
-#cpu {
-    background-color: #2ecc71;
+#custom-lock:hover,
+#custom-suspend:hover,
+#custom-reboot:hover,
+#custom-shutdown:hover {
+    color: @fg;
 }
 
-#memory {
-    background-color: #9b59b6;
+tooltip {
+    background-color: @bg-alt;
+    border: 1px solid alpha(@purple, 0.4);
+    border-radius: 10px;
 }
 
-#backlight {
-    background-color: #90b1b1;
-}
-
-#pulseaudio {
-    background-color: #f1c40f;
-    color: #000000;
-}
-
-#pulseaudio.muted {
-    background-color: #90b1b1;
-    color: #2a5c45;
-}
-
-#temperature {
-    background-color: #f0932b;
-}
-
-*/
-
-#custom-media {
-    background-color: #66cc99;
-    color: #2a5c45;
-    min-width: 100px;
-}
-
-#custom-media.custom-spotify {
-    background-color: #66cc99;
-}
-
-#custom-media.custom-vlc {
-    background-color: #ffa000;
-}
-
-#temperature.critical {
-    background-color: #eb4d4b;
-}
-
-#tray {
-    background-color: #2980b9;
-}
-
-#idle_inhibitor {
-    background-color: #2d3436;
-}
-
-#idle_inhibitor.activated {
-    background-color: #ecf0f1;
-    color: #2d3436;
-}
-
-#mpd {
-    background-color: #66cc99;
-    color: #2a5c45;
-}
-
-#mpd.disconnected {
-    background-color: #f53c3c;
-}
-
-#mpd.stopped {
-    background-color: #90b1b1;
-}
-
-#mpd.paused {
-    background-color: #51a37a;
+tooltip label {
+    color: @fg;
+    padding: 4px;
 }

@@ -1,0 +1,23 @@
+{
+    "include": ["~/.config/waybar/config"],
+
+    "modules-right": [
+        "idle_inhibitor",
+        "group/hardware",
+        "backlight",
+        "wireplumber",
+        "network",
+        "battery",
+        "tray",
+        "clock",
+        "group/power"
+    ],
+
+    "backlight": {
+        "format": "{icon} {percent}%",
+        "format-icons": [""],
+        "on-scroll-up": "light -A 2",
+        "on-scroll-down": "light -U 2",
+        "on-click": "light -A 10"
+    }
+}
